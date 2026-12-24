@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where is my repair? | FixTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<style>
+html,body{overflow:auto;height:auto;min-height:100%}body{background:var(--pine);color:var(--bone)}
+.wrap{max-width:1080px;margin:auto;padding:34px 26px 70px}.wrap h1{font-size:clamp(42px,8vw,104px);font-weight:900;letter-spacing:-.045em;margin:46px 0 24px}
+form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:14px;align-items:end;max-width:720px}label{font-weight:600;display:grid;gap:6px}form input{color:var(--ink)}
+.paper{background:var(--paper);color:var(--ink);border-radius:6px;margin-top:38px;padding:34px 38px;animation:up .8s var(--out)}.paper h2{font-size:clamp(26px,4vw,44px);font-weight:900}
+.road{position:relative;margin:64px 0 30px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.road::before,.road u{content:"";position:absolute;left:0;top:0;height:12px;width:100%;background:var(--line);border-radius:2px}.road u{background:var(--pine2);width:0;transition:width 1.6s .3s var(--io)}
+.road div{padding:26px 10px 0 0;position:relative;color:var(--soft)}.road b{display:block;color:var(--ink)}.road .no{opacity:.5}.road small{font-size:14px}
+.road svg{position:absolute;top:-50px;left:0;width:62px;height:50px;transition:left 1.6s .3s var(--io);animation:bob .5s ease-in-out 4 alternate}@keyframes bob{to{transform:translateY(-6px)}}
+@media(max-width:700px){form{grid-template-columns:1fr}.road{grid-auto-flow:row;margin-top:24px;padding-left:26px}.road::before{width:12px;height:100%}.road u,.road svg{display:none}.road div{padding:0 0 18px}.paper{padding:26px 22px}}
+</style>
+</head>
+<body>
+<div class="wrap"><a class="logo" href="index.html" style="text-decoration:none;color:inherit">FixTrack</a>
+<h1>Where is my repair?</h1>
+<form id="f"><label>Ticket number<input name="t" inputmode="numeric" required></label><label>Phone number<input name="p" inputmode="tel" placeholder="07xxxxxxxxx" required></label><button class="btn">Find it</button></form>
+<div id="out" aria-live="polite"></div></div>
+<script src="vendor/sql-wasm.js"></script><script src="config.js"></script><script src="local.js"></script><script src="api.js"></script>
+<script>
+const f = document.getElementById("f"), out = document.getElementById("out"), esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const say = { Received: "We have it", Diagnosing: "Finding the fault", "Waiting for Parts": "A part is on its way", Repairing: "On the bench", Ready: "Come and get it", Delivered: "Back with you" };
+const when = (s) => (s ? new Date(s.replace(" ", "T")).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+async function look() {
+  try {
+    const d = await api(`api/track?ticket=${encodeURIComponent(f.t.value.trim())}&phone=${encodeURIComponent(f.p.value.trim())}`), at = {}; d.history.forEach((h) => (at[h.status] = h.changed_at));
+    const now = d.steps.indexOf(d.status), steps = d.steps.filter((s, i) => at[s] || (i > now && s !== "Waiting for Parts")), k = steps.indexOf(d.status), pos = (k + (d.status === "Delivered" ? 1 : .45)) / steps.length * 100;
+    out.innerHTML = `<div class="paper"><h2>${say[d.status]}${d.technician && d.status === "Repairing" ? ` with ${esc(d.technician.split(" ")[0])}` : ""}</h2><p>${esc(d.device)}, ${esc(d.issue.toLowerCase())}. Ticket #${d.ticket_id}.</p>
+      <div class="road"><u></u><svg viewBox="0 0 60 48" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="8" y="10" width="44" height="30" rx="3" fill="#c79a62"/><path d="M8 20h44M27 10v10h8V10"/></svg>${steps.map((s, i) => `<div class="${i > k ? "no" : ""}"><b>${s}</b><small>${i <= k ? when(at[s]) : "Next"}</small></div>`).join("")}</div>
+      ${d.warranty ? `<p class="flag ok">Covered by a 90-day warranty until ${when(d.warranty.end_date + " 00:00").split(",")[0]}. If the same fault returns, the repair is free.</p>` : ""}</div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { out.querySelector("u").style.width = pos + "%"; out.querySelector(".road svg").style.left = `calc(${pos}% - 58px)`; }));
+  } catch (e) { out.innerHTML = `<p class="flag" style="max-width:720px">${esc(e.message)}.</p>`; }
+}
+f.onsubmit = (e) => { e.preventDefault(); look(); };
+const u = new URLSearchParams(location.search); if (u.get("ticket")) { f.t.value = u.get("ticket"); f.p.value = u.get("phone") || ""; look(); }
+</script>
+</body>
+</html>

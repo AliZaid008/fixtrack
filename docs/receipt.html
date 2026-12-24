@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Receipt | FixTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<style>html,body{overflow:auto;height:auto}body{background:var(--pine);padding:36px 14px}.r{width:min(400px,100%);margin:auto;background:#fff;padding:30px 30px 34px;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px));animation:feed 1.1s var(--io)}@keyframes feed{from{transform:translateY(-105%)}}.r .no{font-stretch:125%;font-weight:900;font-size:66px;letter-spacing:-.05em;line-height:1;margin:18px 0 10px}.sum{font-size:21px;font-weight:850;border-top:3px solid var(--ink)!important;margin-top:8px}.c{text-align:center;margin-top:24px}@media print{body{background:#fff;padding:0}.c{display:none}}</style>
+</head>
+<body><div class="r" id="r"></div><p class="c"><button class="btn" onclick="print()">Print</button></p>
+<script src="vendor/sql-wasm.js"></script><script src="config.js"></script><script src="local.js"></script><script src="api.js"></script>
+<script>
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])), m = (n) => "$" + Number(n).toFixed(2), p = (a, b, c = "") => `<div class="pair ${c}"><span>${a}</span><b>${esc(b)}</b></div>`;
+api("api/tickets/" + Number(new URLSearchParams(location.search).get("ticket"))).then((t) => {
+  const paid = t.payments.reduce((a, q) => a + q.amount, 0); document.title = `Receipt #${t.ticket_id} | FixTrack`;
+  r.innerHTML = `<div class="logo">FixTrack</div><div class="no">#${t.ticket_id}</div>` + p("Customer", t.customer) + p("Device", t.device) + p("Problem", t.issue) + p("Received", t.created_at.slice(0, 16)) + p("Technician", t.technician || "To be assigned") + t.parts.map((q) => p("Part", `${q.part} × ${q.qty_used}`)).join("") + (t.warranty ? p("Warranty until", t.warranty.end_date) : "") + p("Price", m(t.cost), "sum") + p("Paid", m(paid)) + p("Still owed", m(Math.max(0, t.cost - paid))) + `<p class="note" style="margin-top:18px">Follow your repair with ticket ${t.ticket_id} and your phone number. Repairs carry a 90-day warranty from the day you collect.</p>`;
+}).catch((e) => (r.textContent = e.message));
+</script></body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FixTrack | Repair shop</title>
+<meta name="description" content="A repair shop you can walk through: every ticket is a device on the workshop floor, and every move runs through the database.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2317352c%22/%3E%3Cpath d=%22M9 7h15v5h-9v4h7v5h-7v5H9z%22 fill=%22%23c99538%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="floor" aria-label="The workshop floor. Every device is a repair ticket."></canvas>
+<div id="veil"><div class="word"><b>FixTrack</b><i></i></div><p id="veilText">Opening the shop</p></div>
+
+<header id="top">
+  <button class="logo" data-go="floor">FixTrack</button>
+  <nav id="nav"></nav>
+  <button id="sound" class="plain" aria-pressed="true">Sound on</button>
+  <button class="btn" id="newBtn">New ticket</button>
+</header>
+
+<section id="figures" aria-label="Today in numbers"></section>
+<aside id="ledger" aria-live="polite"><header><h2>What the database did</h2></header><ol id="lines"></ol></aside>
+<p id="hint">Drag a device to the next station, or press anything to see what it does</p>
+
+<main id="sheet" hidden><div id="page"></div></main>
+<div id="tip" hidden></div><div id="say" hidden></div>
+<aside id="drawer" aria-label="Ticket"></aside>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status"></div>
+<script src="vendor/sql-wasm.js"></script><script src="config.js"></script><script src="local.js"></script><script src="api.js"></script>
+<script type="module" src="app.js"></script>
+<script src="made-by.js" data-side="right" data-bottom="200" defer></script>
+</body>
+</html>
