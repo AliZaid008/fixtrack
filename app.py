@@ -83,6 +83,29 @@ def ledger():
     )
 
 
+TABLES = ["customers", "device_types", "devices", "technicians", "technician_specialties", "repair_tickets",
+          "ticket_status_history", "suppliers", "parts", "supplier_prices", "ticket_parts",
+          "reorder_suggestions", "warranties", "payments"]
+
+
+@app.get("/api/tables")
+def table_counts():
+    return jsonify({t: db.query_one(f"SELECT COUNT(*) AS n FROM {t}")["n"] for t in TABLES})
+
+
+@app.get("/api/peek/<table>")
+def peek(table):
+    # the newest rows of one table, for the back of its plate on the Database page
+    if table not in TABLES:      # names cannot be passed as parameters, so only known ones are allowed
+        return error("Unknown table", 404)
+    rows = db.query(f"SELECT * FROM {table} ORDER BY 1 DESC LIMIT 12")
+    total = db.query_one(f"SELECT COUNT(*) AS n FROM {table}")["n"]
+    columns = [c["COLUMN_NAME"] for c in db.query(
+        "SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = %s "
+        "ORDER BY ordinal_position", (table,))]
+    return jsonify(columns=columns, rows=[[r[c] for c in columns] for r in rows], total=total)
+
+
 @app.get("/api/lookups")
 def lookups():
     # everything the forms need for their dropdowns

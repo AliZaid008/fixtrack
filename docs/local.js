@@ -2,6 +2,7 @@
 // using the FixTrack schema running in SQLite inside the browser.
 const FixLocal = (() => {
   const STATUSES = ["Received", "Diagnosing", "Waiting for Parts", "Repairing", "Ready", "Delivered"];
+  const TABLES = ["customers", "device_types", "devices", "technicians", "technician_specialties", "repair_tickets", "ticket_status_history", "suppliers", "parts", "supplier_prices", "ticket_parts", "reorder_suggestions", "warranties", "payments"];
   const KEY = "fixtrack-db-4", DAY = 864e5;
   let SQL, db;
 
@@ -82,6 +83,7 @@ const FixLocal = (() => {
       payments: all("SELECT payment_id, ticket_id, amount, method FROM payments ORDER BY payment_id DESC LIMIT 6"),
       completed: all("SELECT ticket_id FROM repair_tickets WHERE completed_at IS NOT NULL"),
       tech: all("SELECT t.ticket_id, te.name FROM repair_tickets t LEFT JOIN technicians te USING (tech_id)") }),
+    tables: () => Object.fromEntries(TABLES.map((n) => [n, one(`SELECT COUNT(*) n FROM ${n}`).n])),
     lookups: () => ({
       statuses: STATUSES,
       device_types: all("SELECT type_id, name FROM device_types ORDER BY name"),
@@ -130,6 +132,7 @@ const FixLocal = (() => {
   function handle(path, body) {
     const [p, q] = path.replace(/^\/?api\//, "").split("?"), s = p.split("/"), id = Number(s[1]);
     if (body === undefined) {
+      if (s[0] === "peek") { if (!TABLES.includes(s[1])) fail("Unknown table"); const r = db.exec(`SELECT * FROM ${s[1]} ORDER BY rowid DESC LIMIT 12`)[0] || { columns: [], values: [] }; return { columns: r.columns, rows: r.values, total: one(`SELECT COUNT(*) n FROM ${s[1]}`).n }; }
       if (s[0] === "tickets" && id) return ticket(id);
       if (s[0] === "customers" && id) {
         const c = one("SELECT customer_id, name, phone, email FROM customers WHERE customer_id = ?", [id]) || fail("Customer not found");

@@ -19,7 +19,8 @@ Intelligence, University of Baghdad. Supervised by Dr. Safaa Khalil.
 - Move one to **Ready**, then to **Delivered**. The van leaves and a 90-day warranty opens.
 - Open a ticket and use 99 of a part. The database refuses.
 - Press the bell, the lamp, the clock, the van, a technician or a shelf.
-- Go to **Database**, press a table to follow its foreign keys, or write your own SQL.
+- Go to **Database**. Every glass tube is a foreign key. Press a table to turn it over and see its rows, watch what a
+  delivery sets off, or write your own SQL.
 
 The strip under the floor shows what the database did after each move, and which trigger or procedure did it.
 
@@ -74,6 +75,7 @@ http://localhost:5000. Running the SQL file again resets everything to the sampl
 | `app.py`, `db.py`, `config.py` | The Flask API |
 | `docs/` | The pages, used by both the live site and Flask |
 | `docs/floor.js` | The 3D workshop, in three.js |
+| `docs/engine.js` | The Database page's machine: 14 plates, 17 tubes |
 | `docs/app.js` | The other pages, the ticket panel and the database strip |
 | `docs/local.js`, `docs/schema.sql`, `docs/seed.sql` | The database in the browser |
 | `docs/track.html`, `docs/receipt.html` | What the customer sees |
