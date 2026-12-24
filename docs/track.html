@@ -20,7 +20,7 @@ form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:14px;align-items:end;
 <div class="wrap"><a class="logo" href="index.html" style="text-decoration:none;color:inherit">FixTrack</a>
 <h1>Where is my repair?</h1>
 <form id="f"><label>Ticket number<input name="t" inputmode="numeric" required></label><label>Phone number<input name="p" inputmode="tel" placeholder="07xxxxxxxxx" required></label><button class="btn">Find it</button></form>
-<div id="out" aria-live="polite"></div></div>
+<div id="out" aria-live="polite"></div><p style="color:#b9c9c0;margin-top:34px">University project with made-up data. No real customers or repairs.</p></div>
 <script src="vendor/sql-wasm.js"></script><script src="config.js"></script><script src="local.js"></script><script src="api.js"></script>
 <script>
 const f = document.getElementById("f"), out = document.getElementById("out"), esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

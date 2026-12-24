@@ -6,6 +6,8 @@ A repair shop for phones, laptops, tablets and consoles, built around its databa
 on a 3D workshop floor. Drag it to the next station and the database does the rest: it writes the history,
 starts the warranty, takes parts off the shelf and suggests a reorder from the cheapest supplier.
 
+> **This is a university project.** The shop is not real, and every customer, phone number, repair and payment in it is made up.
+
 ![The workshop floor](preview.jpg)
 
 Made by Ali Zaid Mohammed Ali for the Database Systems course, Big Data Department, College of Artificial
