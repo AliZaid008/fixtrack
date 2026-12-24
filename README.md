@@ -1,6 +1,6 @@
 # FixTrack
 
-**Live site: https://alizaid008.github.io/FixTrack/**
+**Live site: https://alizaid008.github.io/fixtrack/**
 
 A repair shop for phones, laptops, tablets and consoles, built around its database. Every ticket is a device
 on a 3D workshop floor. Drag it to the next station and the database does the rest: it writes the history,
